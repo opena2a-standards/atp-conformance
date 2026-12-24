@@ -28,7 +28,7 @@ func revocationFixture(t *testing.T, logIndex string) fixture {
 			"revocations": [{
 				"agentDid": "did:opena2a:mcp_server:compromised-package",
 				"revokedAt": "2026-03-22T15:00:00Z",
-				"reason": "Supply chain compromise detected",
+				"reason": "security_incident",
 				` + member + `
 				"revokedByKeyId": "did:opena2a:authority:opena2a.org#key-v3"
 			}],
@@ -501,7 +501,7 @@ var repeatedNames = []struct {
 	{"transparency-log-sth.json", `"treeSize": 1847294,`, `"note": 3, "note": {"b": 1, "b": 2}, "treeSize": 1847294,`, "signedTreeHead.note", false},
 	{"transparency-log-sth.json", `"treeSize": 1847294,`, `"note": 1e400, "treeSize": 1847294, "treeSize": 1847294,`, "signedTreeHead.treeSize", false},
 	{"trust-proof-baseline.json", `"trustLevel": 3,`, `"trustLevel": 4, "trustLevel": 3,`, "trustProof.trustLevel", false},
-	{"revocation-list-valid.json", `"reason": "Supply chain compromise detected",`, `"reason": "", "reason": "Supply chain compromise detected",`, "revocationList.revocations[0].reason", false},
+	{"revocation-list-valid.json", `"reason": "security_incident",`, `"reason": "", "reason": "security_incident",`, "revocationList.revocations[0].reason", false},
 	{"transparency-inclusion-proof-valid.json", `"treeSize": 8,`, `"treeSize": 8, "treeSize": 8,`, "inclusionProof.signedTreeHead.treeSize", false},
 	{"transparency-consistency-proof-valid.json", `"fromSize": 4,`, `"fromSize": 4, "fromSize": 4,`, "consistencyProof.fromSize", false},
 	{"discovery-valid.json", `"trustProof": "/api/v1/trust/proof",`, `"trustProof": "/x", "trustProof": "/api/v1/trust/proof",`, "discoveryResponse.endpoints.trustProof", false},

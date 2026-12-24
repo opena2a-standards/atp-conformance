@@ -188,7 +188,9 @@ type ConsistencyProof struct {
 }
 
 // RevocationList mirrors ATP §8.1. The body is structural (unsigned in the
-// spec — authenticity rides on TLS and each entry's transparencyLogIndex).
+// spec — authenticity rides on the transport and, for an entry that carries
+// one, on its transparencyLogIndex; an entry without one rests on the
+// transport alone).
 type RevocationList struct {
 	Revocations []RevocationEntry `json:"revocations"`
 	NextSince   string            `json:"nextSince"`
@@ -564,13 +566,15 @@ func newConsistencyProof(primary keyVector) ConsistencyProof {
 
 // newRevocationList is the ATP §8.1 example body VERBATIM — the spec example
 // and the fixture bytes are the same object, the §5.6 ratification pattern.
+// reason is a §8.1.1 code, never free text: security_incident is the code
+// that section registers for a compromise of the agent or its supply chain.
 func newRevocationList() RevocationList {
 	return RevocationList{
 		Revocations: []RevocationEntry{
 			{
 				AgentDID:             "did:opena2a:mcp_server:compromised-package",
 				RevokedAt:            "2026-03-22T15:00:00Z",
-				Reason:               "Supply chain compromise detected",
+				Reason:               "security_incident",
 				TransparencyLogIndex: 1847300,
 				RevokedByKeyID:       "did:opena2a:authority:opena2a.org#key-v3",
 			},
@@ -843,7 +847,7 @@ func main() {
 			return Fixture{
 				Schema:         "https://atp.opena2a.org/schemas/fixture-v1.json",
 				Name:           "atp-v1/revocation-list-valid",
-				Description:    "The ATP §8.1 revocation response body, byte-identical to the spec's example. The body is structural: the spec does not sign the CRL (authenticity rides on TLS and each entry's transparencyLogIndex), so verification checks required members and RFC 3339 timestamps. Verifier MUST ACCEPT.",
+				Description:    "The ATP §8.1 revocation response body, byte-identical to the spec's example. The body is structural: the spec does not sign the CRL (authenticity rides on the transport and, for an entry that carries one, on its transparencyLogIndex; an entry without one rests on the transport alone), so verification checks required members and RFC 3339 timestamps. Verifier MUST ACCEPT.",
 				FixtureType:    "revocationList",
 				Spec:           specRefs("§8.1 Trust Proof Revocation"),
 				KeypairRefs:    []KeypairRef{keypairRefFor(primary, "vectors/issuer-primary.json")},

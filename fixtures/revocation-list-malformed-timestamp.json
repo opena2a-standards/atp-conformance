@@ -54,7 +54,7 @@
       {
         "agentDid": "did:opena2a:mcp_server:compromised-package",
         "revokedAt": "2026-03-22 15:00:00",
-        "reason": "Supply chain compromise detected",
+        "reason": "security_incident",
         "transparencyLogIndex": 1847300,
         "revokedByKeyId": "did:opena2a:authority:opena2a.org#key-v3"
       }

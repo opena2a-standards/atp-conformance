@@ -35,7 +35,7 @@ import verify
 SPEC_ENTRY: dict[str, Any] = {
     "agentDid": "did:opena2a:mcp_server:compromised-package",
     "revokedAt": "2026-03-22T15:00:00Z",
-    "reason": "Supply chain compromise detected",
+    "reason": "security_incident",
     "transparencyLogIndex": 1847300,
     "revokedByKeyId": "did:opena2a:authority:opena2a.org#key-v3",
 }
@@ -592,7 +592,7 @@ REPEATED_NAMES: list[tuple[str, str, str, str, bool]] = [
     ("transparency-log-sth.json", '"treeSize": 1847294,', '"note": 3, "note": {"b": 1, "b": 2}, "treeSize": 1847294,', "signedTreeHead.note", False),
     ("transparency-log-sth.json", '"treeSize": 1847294,', '"note": 1e400, "treeSize": 1847294, "treeSize": 1847294,', "signedTreeHead.treeSize", False),
     ("trust-proof-baseline.json", '"trustLevel": 3,', '"trustLevel": 4, "trustLevel": 3,', "trustProof.trustLevel", False),
-    ("revocation-list-valid.json", '"reason": "Supply chain compromise detected",', '"reason": "", "reason": "Supply chain compromise detected",', "revocationList.revocations[0].reason", False),
+    ("revocation-list-valid.json", '"reason": "security_incident",', '"reason": "", "reason": "security_incident",', "revocationList.revocations[0].reason", False),
     ("transparency-inclusion-proof-valid.json", '"treeSize": 8,', '"treeSize": 8, "treeSize": 8,', "inclusionProof.signedTreeHead.treeSize", False),
     ("transparency-consistency-proof-valid.json", '"fromSize": 4,', '"fromSize": 4, "fromSize": 4,', "consistencyProof.fromSize", False),
     ("discovery-valid.json", '"trustProof": "/api/v1/trust/proof",', '"trustProof": "/x", "trustProof": "/api/v1/trust/proof",', "discoveryResponse.endpoints.trustProof", False),

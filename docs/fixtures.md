@@ -66,7 +66,7 @@ All fixtures use:
 | `fixtures/transparency-inclusion-proof-tampered-path.json` | inclusionProof | REJECT (`PROOF_INVALID`) | The valid inclusion proof with the first byte of `auditPath[0]` XOR 0xFF. The STH still verifies; only the root recomputation catches the change. |
 | `fixtures/transparency-consistency-proof-valid.json` | consistencyProof | ACCEPT | Consistency proof from the 4-leaf to the 8-leaf state of the same conformance tree, with a Signed Tree Head over each root. Both STHs verify, and both roots are reproduced from `consistencyPath` (ATP §5.5, the append-only property). |
 | `fixtures/transparency-consistency-proof-tampered-path.json` | consistencyProof | REJECT (`PROOF_INVALID`) | The valid consistency proof with the first byte of `consistencyPath[0]` XOR 0xFF. Both STHs still verify; only the root recomputation catches the broken append-only claim. |
-| `fixtures/revocation-list-valid.json` | revocationList | ACCEPT | The ATP §8.1 spec example revocation response body. The body is unsigned by design, so verification checks its required members and RFC 3339 timestamps. |
+| `fixtures/revocation-list-valid.json` | revocationList | ACCEPT | The ATP §8.1 spec example revocation response body; its `reason` is the §8.1.1 code `security_incident`. The body is unsigned by design, so verification checks its required members and RFC 3339 timestamps. |
 | `fixtures/revocation-list-malformed-timestamp.json` | revocationList | REJECT (`PARSE_ERROR`) | The §8.1 body with `revokedAt` written as `2026-03-22 15:00:00`, which is not RFC 3339. Skipping an unparseable revocation would keep a revoked agent trusted, so the body is rejected. |
 
 Expected is the outcome pinned in each fixture's `expected` block; a REJECT
