@@ -108,7 +108,7 @@
         }
       ],
       "expected": "ACCEPT",
-      "description": "The ATP §8.1 revocation response body, byte-identical to the spec's example. The body is structural: the spec does not sign the CRL (authenticity rides on TLS and each entry's transparencyLogIndex), so verification checks required members and RFC 3339 timestamps. Verifier MUST ACCEPT."
+      "description": "The ATP §8.1 revocation response body, byte-identical to the spec's example. The body is structural: the spec does not sign the CRL (authenticity rides on the transport and, for an entry that carries one, on its transparencyLogIndex; an entry without one rests on the transport alone), so verification checks required members and RFC 3339 timestamps. Verifier MUST ACCEPT."
     },
     {
       "fixture": "fixtures/transparency-consistency-proof-tampered-path.json",
