@@ -94,6 +94,22 @@ jobs:
       - name: README counts match the fixture set
         run: python3 scripts/check_readme_counts.py
 
+      - name: Go verifier unit tests
+        working-directory: verifiers/go
+        run: go test ./...
+
+      - name: Python verifier unit tests
+        working-directory: verifiers/python
+        run: python3 -m unittest -v test_verify
+
+      - name: Parity gate unit tests
+        working-directory: scripts/parity
+        run: python3 -m unittest -v test_parity
+
+      - name: README check unit tests
+        working-directory: scripts
+        run: python3 -m unittest -v test_check_readme_counts
+
       - name: Upload parity report
         if: always()
         uses: actions/upload-artifact@v4

@@ -158,21 +158,24 @@ runs these checks on each push to `main` and each pull request:
    one
    ([`scripts/check_validity_window.py`](./scripts/check_validity_window.py)).
 9. The fixture counts this README states and the Fixtures table in
-   [docs/fixtures.md](docs/fixtures.md) must match the fixture set, and the
-   commands below must give each verifier unit suite the workflow does not
-   run and no suite it runs
+   [docs/fixtures.md](docs/fixtures.md) must match the fixture set, and this
+   section must give the command of each verifier unit suite the workflow
+   does not run and of no suite it runs
    ([`scripts/check_readme_counts.py`](./scripts/check_readme_counts.py)).
+10. The verifiers' unit suites must pass: `go test ./...` in `verifiers/go`
+    and `python3 -m unittest test_verify` in `verifiers/python`. They test
+    the rules under [Parity](#parity) for member types, repeated member
+    names, timestamps and hex values on cases the fixtures do not carry: no
+    fixture timestamp has a fraction of a second, for example.
+11. The unit suites of the parity gate
+    ([`scripts/parity/test_parity.py`](./scripts/parity/test_parity.py)) and
+    of the README check
+    ([`scripts/test_check_readme_counts.py`](./scripts/test_check_readme_counts.py))
+    must pass.
 
-The workflow does not run the verifiers' unit suites. They test the rules
-under [Parity](#parity) for member types, repeated member names,
-timestamps and hex values on cases the fixtures do not carry: no fixture
-timestamp has a fraction of a second, for example. Run both after changing
-a verifier (the Python suite needs the dependency installed above):
-
-```bash
-(cd verifiers/go && go test ./...)
-(cd verifiers/python && python3 -m unittest test_verify)
-```
+To run the verifier suites yourself after changing a verifier, use the two
+commands of item 10 in their directories (the Python suite needs the
+dependency installed above).
 
 ## Reproducing the fixtures
 
