@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assert the fixture counts stated in README.md, and the per-fixture table in
-docs/fixtures.md, match the fixture set, and that README.md gives the
-commands of the verifier unit suites the conformance workflow does not run.
+docs/fixtures.md, match the fixture set, and that the verifier unit-suite
+commands README.md gives agree with what the conformance workflow runs.
 
 The README states the expected verifier result in four places: the summary
 under "Running the verifiers" ("summary: N pass, 0 fail (N fixtures)" and
@@ -25,19 +25,24 @@ Expected cells must equal the fixture's fixtureType and expected block
 ("ACCEPT", or "REJECT (`CATEGORY`)" with the pinned reject category).
 
 The README's Continuous verification section lists the checks
-.github/workflows/conformance.yml runs, then gives in a code block the
-commands of the verifier unit suites the workflow does not run. Those suites
-test the rules the README states for member types, repeated member names,
-timestamps and hex values on cases the fixtures do not carry. The section's
-code blocks must hold the command of each unit suite the workflow does not
-run, and no command of a suite it runs. A suite counts as run when the
-workflow, comment lines aside, contains `go test` (verifiers/go holds the
-repository's only Go tests) or names `test_verify`, the Python verifier's
-suite. The section once said the workflow enforced every claim in the README
-while the workflow ran neither suite.
+.github/workflows/conformance.yml runs. The verifier unit suites test the
+rules the README states for member types, repeated member names, timestamps
+and hex values on cases the fixtures do not carry, and the workflow may run
+both, one or neither of them. A code block of the section is where the
+README gives the commands of the suites the workflow does not run, so the
+section's code blocks must hold the command of each unit suite the workflow
+does not run, and no command of a suite it runs: with neither suite run the
+section gives both commands, and with both run it gives neither and needs no
+code block. A suite counts as run when the workflow, comment lines aside,
+contains `go test` (verifiers/go holds the repository's only Go tests) or
+names `test_verify`, the Python verifier's suite. The section once said the
+workflow enforced every claim in the README while the workflow ran neither
+suite.
 
 Exit 0 when every stated count, table row and unit-suite command matches, 1
-otherwise.
+otherwise. The closing line for the unit suites names the suites the
+workflow runs and the ones it does not, so it reads true whichever of them
+the workflow runs.
 """
 
 import json
@@ -207,15 +212,22 @@ def fixture_table_failures(paths):
     return failures
 
 
-def unit_suite_failures():
-    """Failures for the unit-suite commands in the README's Continuous
-    verification section, read against the workflow."""
-    readme = README.read_text(encoding="utf-8")
+def suites_run():
+    """The directories of the unit suites the workflow runs, in UNIT_SUITES
+    order. A comment line of the workflow is not a run."""
     workflow = "\n".join(
         line
         for line in WORKFLOW.read_text(encoding="utf-8").splitlines()
         if not line.lstrip().startswith("#")
     )
+    return [directory for directory, _, runs in UNIT_SUITES if runs.search(workflow)]
+
+
+def unit_suite_failures():
+    """Failures for the unit-suite commands in the README's Continuous
+    verification section, read against the workflow."""
+    readme = README.read_text(encoding="utf-8")
+    run = suites_run()
     heading = re.search(rf"^## {re.escape(CI_SECTION)}[ \t]*$", readme, re.M)
     if heading is None:
         return [f"no `## {CI_SECTION}` section found in README"]
@@ -232,22 +244,49 @@ def unit_suite_failures():
         return f"{README.name}:{readme.count(chr(10), 0, offset) + 1}"
 
     failures = []
-    for directory, command, runs in UNIT_SUITES:
+    for directory, command, _ in UNIT_SUITES:
         given = next(
             (at for at in (readme.find(command, *span) for span in blocks) if at != -1),
             None,
         )
-        if runs.search(workflow) and given is not None:
+        if directory in run and given is not None:
             failures.append(
                 f"{line(given)}: {WORKFLOW.name} runs the {directory} unit suite, but "
                 f"the {CI_SECTION} section gives `{command}` as one it does not run"
             )
-        elif not runs.search(workflow) and given is None:
+        elif directory not in run and given is None:
             failures.append(
                 f"{line(heading.start())}: {WORKFLOW.name} does not run the {directory} "
                 f"unit suite, and the {CI_SECTION} section does not give `{command}`"
             )
     return failures
+
+
+def unit_suite_summary():
+    """The closing line for the unit suites, for a README that
+    unit_suite_failures() passes. It names the suites the workflow runs,
+    whose commands the section's code blocks leave out, and the suites it
+    does not run, whose commands they give, so the line is true of the
+    workflow as it stands: both run, one run or neither run."""
+    run = suites_run()
+    rest = [directory for directory, _, _ in UNIT_SUITES if directory not in run]
+
+    def suites(directories):
+        plural = "s" if len(directories) > 1 else ""
+        return f"the {' and '.join(directories)} unit suite{plural}"
+
+    clauses = []
+    if run:
+        clauses.append(
+            f"runs {suites(run)}, and the section's code blocks leave "
+            f"{'them' if len(run) > 1 else 'it'} out"
+        )
+    if rest:
+        clauses.append(
+            f"does not run {suites(rest)}, and the section's code blocks give "
+            f"{'their commands' if len(rest) > 1 else 'its command'}"
+        )
+    return f"README {CI_SECTION}: {WORKFLOW.name} " + "; it ".join(clauses)
 
 
 def main():
@@ -282,10 +321,7 @@ def main():
         f"docs/fixtures.md Fixtures table: one row for each of the {actual} fixtures, "
         "Type and Expected matching"
     )
-    print(
-        f"README {CI_SECTION}: gives the command of each verifier unit suite "
-        f"{WORKFLOW.name} does not run, and of no suite it runs"
-    )
+    print(unit_suite_summary())
     return 0
 
 
