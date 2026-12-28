@@ -9,11 +9,9 @@ versions the fixtures pin, and the rules for changing the fixture set.
 | Item | Covered by |
 |---|---|
 | ATP §7.1 well-known discovery response shape | `fixtures/discovery-valid.json` |
-| ATP §4.2 trust proof shape | `fixtures/trust-proof-baseline.json`, `fixtures/trust-proof-hybrid.json` |
-| ATP §4.3 canonical pipe-delimited 7-field signing form | both trust-proof fixtures |
-| ATP §4.3 Ed25519 signing (baseline) | both trust-proof fixtures |
-| ATP §4.3 hybrid Ed25519 + ML-DSA-65 signing (FIPS 204) | `fixtures/trust-proof-hybrid.json` (Go verifier validates both algorithms; Python validates Ed25519 only) |
-| ATP §4.4 verification steps 1-5 (expiry, issuer, key, signature, semantic) | both trust-proof fixtures, all verifiers |
+| ATP §4.2 trust proof shape | `fixtures/trust-proof-baseline.json` |
+| ATP §4.3 Ed25519 signing (baseline) over the canonical pipe-delimited 7-field form | `fixtures/trust-proof-baseline.json` |
+| ATP §4.3 hybrid Ed25519 + ML-DSA-65 signing (FIPS 204) over the same canonical form | `fixtures/trust-proof-hybrid.json` (Go verifier validates both algorithms; Python validates Ed25519 only) |
 | ATP §4.4 step 1 must-reject: expired proof (valid signature, past expiresAt) | `fixtures/trust-proof-expired.json` |
 | ATP §4.4 step 2 must-reject: untrusted issuer (valid signature, issuer not in trusted set) | `fixtures/trust-proof-untrusted-issuer.json` |
 | ATP §4.4 step 4 must-reject: tampered Ed25519 signature (first byte XOR 0xFF) | `fixtures/trust-proof-tampered-signature.json` |
@@ -26,6 +24,13 @@ versions the fixtures pin, and the rules for changing the fixture set.
 | ATP §8.1 revocation response (the spec example bytes; structural rules — the body is unsigned by design) | `fixtures/revocation-list-valid.json` |
 | ATP §8.1 OPTIONAL `transparencyLogIndex`: an entry without the member is applied, and neither the entry nor the response is rejected for its absence | `fixtures/revocation-list-entry-without-log-index.json` |
 | ATP §8.1 must-reject: malformed `revokedAt` timestamp (skipping an unparseable revocation keeps a revoked agent trusted) | `fixtures/revocation-list-malformed-timestamp.json` |
+
+Each fixture stands under the ATP sections that
+[`conformance.json`](../conformance.json) gives for it;
+`scripts/test_docs_fixture_mapping.py` fails when the two disagree. A fixture
+can exercise more than its sections say: the hybrid fixture has the §4.2 trust
+proof shape too, and all verifiers run §4.4 verification steps 1-5 (expiry,
+issuer, key, signature, semantic) on both the baseline and the hybrid fixture.
 
 ## What this suite does NOT verify (v0.3)
 
