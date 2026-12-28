@@ -21,8 +21,8 @@ go run github.com/opena2a-standards/atp-conformance/verifiers/go@latest
 ```
 
 That command, and both verifiers run from a clone, report
-`summary: 14 pass, 0 fail (14 fixtures)` against the shipped
-fixture set (7 ACCEPT, 7 REJECT). Any divergence on bytes (the
+`summary: 15 pass, 0 fail (15 fixtures)` against the shipped
+fixture set (8 ACCEPT, 7 REJECT). Any divergence on bytes (the
 fixture file was modified) or on verifier semantics (the verifier has
 drifted from the spec) shows up as one or more FAIL lines.
 
@@ -99,7 +99,7 @@ after the sixth, so they compare the same times
 
 ## Scope
 
-What this suite verifies, as 17 ATP items each mapped to its fixtures:
+What this suite verifies, as 18 ATP items each mapped to its fixtures:
 [docs/fixtures.md](docs/fixtures.md#what-this-suite-verifies).
 
 Each negative fixture is valid in every respect except the one defect it
@@ -114,8 +114,6 @@ What this suite does NOT verify (v0.3):
   authority to source a real cosigned proof from.
 - §8.1 response authenticity. The spec does not sign the revocation body;
   the fixtures cover the structural rules only.
-- §8.1 entries without a `transparencyLogIndex`, which ATP §8.1 makes
-  optional. No fixture carries one yet.
 
 Each item in full: [docs/fixtures.md](docs/fixtures.md#what-this-suite-does-not-verify-v03).
 
@@ -135,7 +133,7 @@ DID method.
 runs these checks on each push to `main` and each pull request:
 
 1. Both reference verifiers run against `fixtures/` and must report
-   `14 pass, 0 fail`.
+   `15 pass, 0 fail`.
 2. The fixture generator re-runs and the committed fixture bytes plus
    `MANIFEST.sha256` must reproduce exactly (byte-pin), and each file
    `MANIFEST.sha256` lists must hash to the SHA-256 recorded for it.
@@ -199,8 +197,8 @@ breaking change for downstream verifiers.
 
 | Implementation | Verifier | Status |
 |---|---|---|
-| `opena2a-standards/atp-conformance/verifiers/go` (this repo) | Go, full Ed25519 plus ML-DSA-65 | 14 / 14 PASS |
-| `opena2a-standards/atp-conformance/verifiers/python` (this repo) | Python, Ed25519, ML-DSA-65 out of scope | 14 / 14 PASS |
+| `opena2a-standards/atp-conformance/verifiers/go` (this repo) | Go, full Ed25519 plus ML-DSA-65 | 15 / 15 PASS |
+| `opena2a-standards/atp-conformance/verifiers/python` (this repo) | Python, Ed25519, ML-DSA-65 out of scope | 15 / 15 PASS |
 
 Independent second-party implementations and cosigners are tracked in
 [`COSIGNERS.md`](./COSIGNERS.md) and on the sibling issue
@@ -213,7 +211,7 @@ Second-party cosigners sign [`MANIFEST.sha256`](./MANIFEST.sha256) using
 add an entry to [`COSIGNERS.md`](./COSIGNERS.md) recording:
 
 - The commit SHA at which they verified
-- The verifier exit summary they observed (e.g., `go=14 pass, 0 fail; python=14 pass, 0 fail`)
+- The verifier exit summary they observed (e.g., `go=15 pass, 0 fail; python=15 pass, 0 fail`)
 - Their identity / organization
 - The Sigstore signature artifact path
 

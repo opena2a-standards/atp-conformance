@@ -24,6 +24,7 @@ versions the fixtures pin, and the rules for changing the fixture set.
 | ATP §5.5 consistency proof (4-leaf to 8-leaf growth; RFC 9162 §2.1.4.2 verification against both signed tree heads) | `fixtures/transparency-consistency-proof-valid.json` |
 | ATP §5.5 must-reject: tampered consistency path (append-only claim broken) | `fixtures/transparency-consistency-proof-tampered-path.json` |
 | ATP §8.1 revocation response (the spec example bytes; structural rules — the body is unsigned by design) | `fixtures/revocation-list-valid.json` |
+| ATP §8.1 OPTIONAL `transparencyLogIndex`: an entry without the member is applied, and neither the entry nor the response is rejected for its absence | `fixtures/revocation-list-entry-without-log-index.json` |
 | ATP §8.1 must-reject: malformed `revokedAt` timestamp (skipping an unparseable revocation keeps a revoked agent trusted) | `fixtures/revocation-list-malformed-timestamp.json` |
 
 ## What this suite does NOT verify (v0.3)
@@ -35,11 +36,6 @@ versions the fixtures pin, and the rules for changing the fixture set.
   (the transport carries authenticity, plus `transparencyLogIndex` on an
   entry that carries one; an entry without it rests on the transport
   alone); the fixtures cover the structural rules only.
-- §8.1 entries without a `transparencyLogIndex`. ATP §8.1 makes the member
-  OPTIONAL: a client MUST apply such an entry exactly as one with the index
-  and MUST NOT reject the entry or the response for its absence. No fixture
-  carries such an entry yet, and the revocation schema vendored here
-  predates the change and still lists the member as required.
 
 ## Fixtures
 
@@ -67,6 +63,7 @@ All fixtures use:
 | `fixtures/transparency-consistency-proof-valid.json` | consistencyProof | ACCEPT | Consistency proof from the 4-leaf to the 8-leaf state of the same conformance tree, with a Signed Tree Head over each root. Both STHs verify, and both roots are reproduced from `consistencyPath` (ATP §5.5, the append-only property). |
 | `fixtures/transparency-consistency-proof-tampered-path.json` | consistencyProof | REJECT (`PROOF_INVALID`) | The valid consistency proof with the first byte of `consistencyPath[0]` XOR 0xFF. Both STHs still verify; only the root recomputation catches the broken append-only claim. |
 | `fixtures/revocation-list-valid.json` | revocationList | ACCEPT | The ATP §8.1 spec example revocation response body; its `reason` is the §8.1.1 code `security_incident`. The body is unsigned by design, so verification checks its required members and RFC 3339 timestamps. |
+| `fixtures/revocation-list-entry-without-log-index.json` | revocationList | ACCEPT | The §8.1 body with `transparencyLogIndex` left out of its one entry; every other member is unchanged. ATP §8.1 makes the member OPTIONAL: a client MUST apply such an entry exactly as one with the index and MUST NOT reject the entry or the response for its absence. |
 | `fixtures/revocation-list-malformed-timestamp.json` | revocationList | REJECT (`PARSE_ERROR`) | The §8.1 body with `revokedAt` written as `2026-03-22 15:00:00`, which is not RFC 3339. Skipping an unparseable revocation would keep a revoked agent trusted, so the body is rejected. |
 
 Expected is the outcome pinned in each fixture's `expected` block; a REJECT

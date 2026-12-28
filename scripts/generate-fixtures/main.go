@@ -12,6 +12,7 @@
 //   - transparency-inclusion-proof-{valid,tampered-path}    ATP §5.4 / RFC 6962 §2.1.1
 //   - transparency-consistency-proof-{valid,tampered-path}  ATP §5.5 / RFC 6962 §2.1.2
 //   - revocation-list-{valid,malformed-timestamp}           ATP §8.1 structural
+//   - revocation-list-entry-without-log-index               ATP §8.1 OPTIONAL transparencyLogIndex
 //
 // Canonical signing form for trust proofs (ATP §4.3):
 //
@@ -196,11 +197,13 @@ type RevocationList struct {
 	NextSince   string            `json:"nextSince"`
 }
 
+// TransparencyLogIndex is OPTIONAL in §8.1: a nil pointer leaves the member
+// out of the entry, and a set one writes the same bytes an int64 would.
 type RevocationEntry struct {
 	AgentDID             string `json:"agentDid"`
 	RevokedAt            string `json:"revokedAt"`
 	Reason               string `json:"reason"`
-	TransparencyLogIndex int64  `json:"transparencyLogIndex"`
+	TransparencyLogIndex *int64 `json:"transparencyLogIndex,omitempty"`
 	RevokedByKeyID       string `json:"revokedByKeyId"`
 }
 
@@ -569,13 +572,14 @@ func newConsistencyProof(primary keyVector) ConsistencyProof {
 // reason is a §8.1.1 code, never free text: security_incident is the code
 // that section registers for a compromise of the agent or its supply chain.
 func newRevocationList() RevocationList {
+	logIndex := int64(1847300)
 	return RevocationList{
 		Revocations: []RevocationEntry{
 			{
 				AgentDID:             "did:opena2a:mcp_server:compromised-package",
 				RevokedAt:            "2026-03-22T15:00:00Z",
 				Reason:               "security_incident",
-				TransparencyLogIndex: 1847300,
+				TransparencyLogIndex: &logIndex,
 				RevokedByKeyID:       "did:opena2a:authority:opena2a.org#key-v3",
 			},
 		},
@@ -868,6 +872,21 @@ func main() {
 				KeypairRefs:    []KeypairRef{keypairRefFor(primary, "vectors/issuer-primary.json")},
 				VerifierState:  defaultVerifierState,
 				Expected:       ExpectedOutcome{VerifyResult: "REJECT", RejectCategory: "PARSE_ERROR", ReasonContains: "revokedAt"},
+				RevocationList: &rl,
+			}
+		}},
+		{"fixtures/revocation-list-entry-without-log-index.json", func() Fixture {
+			rl := newRevocationList()
+			rl.Revocations[0].TransparencyLogIndex = nil // member absent, not null and not 0
+			return Fixture{
+				Schema:         "https://atp.opena2a.org/schemas/fixture-v1.json",
+				Name:           "atp-v1/revocation-list-entry-without-log-index",
+				Description:    "The §8.1 body with transparencyLogIndex left out of its one entry; every other member is unchanged. §8.1 makes the member OPTIONAL: a client MUST apply an entry without the index exactly as it applies one with it, MUST NOT require an inclusion proof for it, and MUST NOT reject the entry or the response for its absence, because dropping a revocation that carries no index keeps a revoked agent trusted. Verifier MUST ACCEPT.",
+				FixtureType:    "revocationList",
+				Spec:           specRefs("§8.1 Trust Proof Revocation"),
+				KeypairRefs:    []KeypairRef{keypairRefFor(primary, "vectors/issuer-primary.json")},
+				VerifierState:  defaultVerifierState,
+				Expected:       ExpectedOutcome{VerifyResult: "ACCEPT"},
 				RevocationList: &rl,
 			}
 		}},

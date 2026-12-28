@@ -52,7 +52,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: opena2a-standards/agent-trust-protocol
-          ref: ed7fc22c4ce212498559fb54bcedc5fb31f89af6
+          ref: 5ba25736964fdaaac7dc363cd87ebb70151e68be
           path: .spec-src
 
       - name: Vendored schema drift gate (compare)

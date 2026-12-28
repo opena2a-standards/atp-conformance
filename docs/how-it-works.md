@@ -368,7 +368,7 @@ LICENSE                          Apache 2.0
 README.md                        overview and commands
 MANIFEST.sha256                  per-fixture SHA-256 (path-sorted)
 COSIGNERS.md                     second-party cosigner registry
-fixtures/                        the 14 conformance fixtures (byte-stable JSON)
+fixtures/                        the 15 conformance fixtures (byte-stable JSON)
 vectors/                         test keypair vectors (TEST-ONLY)
 verifiers/go/                    Go reference verifier (full hybrid)
 verifiers/go/fixtures/           byte copy of fixtures/ built into the Go verifier
