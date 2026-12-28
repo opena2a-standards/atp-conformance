@@ -28,10 +28,6 @@
     {
       "specSection": "§8.1 response authenticity",
       "reason": "the spec does not sign the revocation body (the transport carries authenticity, plus the transparencyLogIndex of an entry that carries one; an entry without it rests on the transport alone); the fixtures cover the structural rules only"
-    },
-    {
-      "specSection": "§8.1 entries without a transparencyLogIndex",
-      "reason": "§8.1 makes transparencyLogIndex OPTIONAL and a client MUST apply an entry without it; no fixture carries such an entry yet"
     }
   ],
   "requirements": [
@@ -59,6 +55,31 @@
       ],
       "expected": "ACCEPT",
       "description": "A well-formed ATP discovery response from /.well-known/atp per ATP §7.1. All required fields present, conformanceLevel within range, publicKeys structurally valid. Verifier MUST ACCEPT."
+    },
+    {
+      "fixture": "fixtures/revocation-list-entry-without-log-index.json",
+      "name": "atp-v1/revocation-list-entry-without-log-index",
+      "fixtureType": "revocationList",
+      "level": "MUST",
+      "specRefs": [
+        {
+          "id": "ATP",
+          "ref": "https://github.com/opena2a-org/agent-trust-protocol/blob/main/ATP-SPEC.md",
+          "section": "§8.1 Trust Proof Revocation"
+        },
+        {
+          "id": "RFC 8032",
+          "ref": "https://datatracker.ietf.org/doc/html/rfc8032",
+          "section": "§7.1 Test 1 (Ed25519 keypair source for issuer-primary)"
+        },
+        {
+          "id": "FIPS 204",
+          "ref": "https://csrc.nist.gov/pubs/fips/204/final",
+          "section": "ML-DSA-65 (Module-Lattice-Based DSA)"
+        }
+      ],
+      "expected": "ACCEPT",
+      "description": "The §8.1 body with transparencyLogIndex left out of its one entry; every other member is unchanged. §8.1 makes the member OPTIONAL: a client MUST apply an entry without the index exactly as it applies one with it, MUST NOT require an inclusion proof for it, and MUST NOT reject the entry or the response for its absence, because dropping a revocation that carries no index keeps a revoked agent trusted. Verifier MUST ACCEPT."
     },
     {
       "fixture": "fixtures/revocation-list-malformed-timestamp.json",
