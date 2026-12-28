@@ -52,8 +52,8 @@ Depends on:
 
 ```bash
 cd verifiers/python
-pip install -r requirements.txt
-python verify.py ../../fixtures
+python3 -m pip install -r requirements.txt
+python3 verify.py ../../fixtures
 ```
 
 Depends on:
