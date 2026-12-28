@@ -99,7 +99,7 @@ after the sixth, so they compare the same times
 
 ## Scope
 
-What this suite verifies, as 18 ATP items each mapped to its fixtures:
+What this suite verifies, as 16 ATP items each mapped to its fixtures:
 [docs/fixtures.md](docs/fixtures.md#what-this-suite-verifies).
 
 Each negative fixture is valid in every respect except the one defect it
