@@ -1270,8 +1270,11 @@ func verifyAll(w io.Writer, paths []string, load func(string) (fixture, error), 
 			continue
 		}
 		got := verify(f)
+		// A document that expects neither ACCEPT nor REJECT states no
+		// outcome an observed result could match, so it is not ok.
 		wantAccept := strings.EqualFold(f.Expected.VerifyResult, "ACCEPT")
-		ok := (wantAccept && got.Accepted) || (!wantAccept && !got.Accepted)
+		wantReject := strings.EqualFold(f.Expected.VerifyResult, "REJECT")
+		ok := (wantAccept && got.Accepted) || (wantReject && !got.Accepted)
 		if ok && !wantAccept && f.Expected.RejectCategory != "" {
 			if got.RejectCategory != f.Expected.RejectCategory {
 				ok = false
