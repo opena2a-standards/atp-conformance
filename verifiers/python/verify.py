@@ -1204,9 +1204,13 @@ def main(argv: list[str]) -> int:
         expected = fixture.get("expected")
         if not isinstance(expected, dict):
             expected = {}
-        want_accept = str(expected.get("verifyResult", "")).upper() == "ACCEPT"
+        # A document that expects neither ACCEPT nor REJECT states no
+        # outcome an observed result could match, so it is not ok.
+        want = str(expected.get("verifyResult", "")).upper()
+        want_accept = want == "ACCEPT"
+        want_reject = want == "REJECT"
 
-        ok = (want_accept and got.accepted) or (not want_accept and not got.accepted)
+        ok = (want_accept and got.accepted) or (want_reject and not got.accepted)
         if ok and not want_accept and expected.get("rejectCategory"):
             ok = got.reject_category == expected["rejectCategory"]
         if ok and not want_accept and expected.get("reasonContains"):
