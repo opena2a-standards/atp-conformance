@@ -1205,8 +1205,9 @@ def main(argv: list[str]) -> int:
         if not isinstance(expected, dict):
             expected = {}
         # A document that expects neither ACCEPT nor REJECT states no
-        # outcome an observed result could match, so it is not ok.
-        want = str(expected.get("verifyResult", "")).upper()
+        # outcome an observed result could match, so it is not ok. The
+        # value is compared as it stands: accept is not ACCEPT.
+        want = expected.get("verifyResult")
         want_accept = want == "ACCEPT"
         want_reject = want == "REJECT"
 
